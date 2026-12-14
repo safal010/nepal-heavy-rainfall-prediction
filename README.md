@@ -1,101 +1,316 @@
-# Heavy Rainfall Prediction System for Nepal
+# 🌧️ Nepal Heavy Rainfall Prediction System
 
-**Live Demo:** [Try the Nepal Heavy Rainfall Prediction App](https://nepal-heavy-rainfall-prediction-5tpm8lakdcsdqmlh469zpn.streamlit.app/)
+A machine-learning-based rainfall prediction system designed to estimate heavy-rainfall probability and expected rainfall across Nepal's seven provinces and three ecological regions: Terai, Hill, and Mountain.
 
-A machine learning application that predicts rainfall amounts and identifies heavy-rainfall risk across six locations in Nepal.
+**🚀 Live Demo:** [Nepal Heavy Rainfall Prediction – Streamlit](https://nepal-heavy-rainfall-prediction-5tpm8lakdcsdqmlh469zpn.streamlit.app/)
 
-## Overview
+---
 
-This project estimates the risk of heavy rainfall for six locations in Nepal using a machine-learning model and live weather forecasts.
+## 📌 Project Overview
 
-The application displays forecast weather conditions and uses a trained Random Forest classifier to estimate the probability of heavy rainfall.
+The Nepal Heavy Rainfall Prediction System combines weather forecasts from multiple numerical weather prediction models with machine-learning techniques to estimate heavy-rainfall risk.
 
-## Application Preview
+The application covers 24 predefined geographical locations across Nepal. Users can filter locations by province and ecological region, select forecast dates, view expected rainfall, and explore regional risk through an interactive map.
 
-![Heavy Rainfall Prediction App](screenshots/rainfall-app.png)
+The system uses a 50 mm daily rainfall threshold to identify potential heavy-rainfall events.
 
-## Locations
+## 🌍 Geographical Coverage
 
-- Kathmandu
-- Pokhara
-- Biratnagar
-- Janakpur
-- Jumla
-- Nepalgunj
+The system covers all seven provinces of Nepal and categorizes locations into three ecological regions.
 
-## Technologies Used
+### Provinces and Locations
 
-- Python
-- Pandas
-- Scikit-learn
-- Streamlit
-- Open-Meteo API
-- Joblib
+| Province | Locations |
+|---|---|
+| Koshi | Biratnagar, Bhadrapur, Ilam, Taplejung |
+| Madhesh | Janakpur, Birgunj, Rajbiraj |
+| Bagmati | Kathmandu, Hetauda, Bharatpur, Charikot |
+| Gandaki | Pokhara, Kawasoti, Jomsom |
+| Lumbini | Butwal, Nepalgunj, Ghorahi, Tansen |
+| Karnali | Birendranagar, Jumla, Simikot |
+| Sudurpashchim | Dhangadhi, Dipayal, Darchula |
 
-## Features
+### Ecological Regions
 
-- Select a location in Nepal.
-- View a three-day weather forecast.
-- Select a forecast date.
-- Estimate heavy-rainfall risk using a trained machine-learning model.
-- Display forecast temperature, humidity, rainfall, and wind speed.
+- **Terai:** Lowland geographical regions.
+- **Hill:** Hilly geographical regions.
+- **Mountain:** High-altitude geographical regions.
 
-## Installation
+Each location is associated with geographical coordinates (latitude and longitude), allowing the application to retrieve location-specific weather forecasts.
 
-Clone or download this repository and open the project folder in PowerShell.
+## 🤖 Machine Learning Methodology
 
-Create a virtual environment:
+The project uses two machine-learning models for different prediction tasks.
 
-```powershell
+### 1. Logistic Regression – Classification
+
+Used to estimate the probability of heavy rainfall reaching or exceeding 50 mm per day.
+
+Output:
+- Probability of heavy rainfall.
+- WATCH, ADVISORY, or WARNING risk classification.
+
+### 2. Ridge Regression – Rainfall Estimation
+
+Used to estimate the expected daily rainfall amount in millimeters.
+
+Output:
+- Expected rainfall (mm).
+
+### Prediction Threshold
+
+Heavy rainfall is defined as:
+
+**Daily rainfall ≥ 50 mm**
+
+The application uses the following probability-based alert levels:
+
+| Alert Level | Probability |
+|---|---|
+| Normal | Below 15% |
+| WATCH | 15% or higher |
+| ADVISORY | 35% or higher |
+| WARNING | 50% or higher |
+
+## 🌦️ Weather Data Sources
+
+The application integrates three numerical weather prediction models through the Open-Meteo API.
+
+| Weather Model | Description |
+|---|---|
+| ECMWF | European Centre for Medium-Range Weather Forecasts |
+| GFS | Global Forecast System |
+| ICON | Icosahedral Nonhydrostatic Model |
+
+The application retrieves weather information such as:
+
+- Precipitation
+- Temperature
+- Relative humidity
+- Dew point
+- Wind speed
+- Convective Available Potential Energy (CAPE)
+- Maximum three-hour rainfall
+
+The three weather models provide forecast inputs that are combined to generate an ensemble forecast.
+
+## 📊 Dataset Description
+
+The training dataset is:
+
+`data/multimodel_nepal_rain.csv`
+
+It combines archived weather forecast information with historical rainfall reference data.
+
+### Dataset Components
+
+- Archived ECMWF forecast data.
+- Archived GFS forecast data.
+- Archived ICON forecast data.
+- Historical rainfall reference (`actual_era5_mm`).
+- Heavy-rainfall classification (`heavy_rain_50mm`).
+
+### Feature Engineering
+
+The project creates additional features from the original weather data, including:
+
+- Three-model average rainfall.
+- Average maximum three-hour rainfall.
+- Average dew point.
+- Average rainfall across other locations.
+- Previous-day rainfall.
+- Location-specific rainfall calibration.
+
+### Target Variables
+
+| Variable | Purpose |
+|---|---|
+| `heavy_rain_50mm` | Classification target |
+| `actual_era5_mm` | Rainfall estimation target |
+
+*The exact dataset size, date coverage, and number of heavy-rainfall events are not published here because they should be verified directly from the training dataset.*
+
+## ⚙️ Model Training and Evaluation
+
+The training pipeline follows a chronological evaluation strategy.
+
+1. Load the archived multi-model rainfall dataset.
+2. Prepare and engineer weather features.
+3. Use records before 2025 for initial model training.
+4. Evaluate the models on the 2025 holdout dataset.
+5. Calculate classification and regression evaluation metrics.
+6. Retrain the final production models using all available records.
+7. Save the trained models and supporting metadata.
+
+### Evaluation Metrics
+
+The training script calculates:
+
+- Precision-Recall AUC (PR-AUC)
+- ROC-AUC
+- Brier Score
+- Mean Absolute Error (MAE)
+- Precision and Recall
+
+No numerical performance claims are included until verified against the training output.
+
+## ✨ Application Features
+
+- Coverage of seven provinces in Nepal.
+- 24 predefined geographical locations.
+- Three ecological region categories.
+- Province-based location filtering.
+- Ecological region filtering.
+- Location-specific weather forecasts.
+- Four-day forecast outlook.
+- Multi-model weather forecast integration.
+- Heavy-rainfall probability estimation.
+- Expected rainfall estimation in millimeters.
+- WATCH, ADVISORY, and WARNING alerts.
+- Interactive Nepal regional risk map.
+- Province-level risk summaries.
+- Comparison of ECMWF, GFS, and ICON forecasts.
+- Manual forecast refresh.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Pandas | Data processing |
+| NumPy | Numerical operations |
+| Scikit-learn | Machine-learning models |
+| Streamlit | Web application |
+| Open-Meteo API | Weather forecast data |
+| Joblib | Model serialization |
+| Matplotlib | Data visualization |
+
+## 🏗️ Project Structure
+
+```text
+nepal-heavy-rainfall-prediction/
+│
+├── app.py
+│
+├── src/
+│   ├── nepal_regions.py
+│   ├── train_production_model.py
+│   └── predict_live.py
+│
+├── models/
+│   └── nepal_heavy_rain_mos.joblib
+│
+├── data/
+│   └── multimodel_nepal_rain.csv
+│
+├── screenshots/
+│
+├── requirements.txt
+│
+├── inspect_app_model.py
+│
+├── test_live_forecast.py
+│
+└── README.md
+```
+
+*Some training data and model artifacts may need to be obtained or generated separately.*
+
+## 🚀 Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/safal010/nepal-heavy-rainfall-prediction.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd nepal-heavy-rainfall-prediction
+```
+
+### 3. Create a virtual environment
+
+```bash
 python -m venv venv
 ```
 
-Activate the virtual environment:
+### 4. Activate the virtual environment
+
+Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-Install the required dependencies:
+### 5. Install dependencies
 
-```powershell
-python -m pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
 ```
 
-## Run the Application
+### 6. Prepare the training data and model
 
-Start the Streamlit application:
+Place the training dataset at:
 
-```powershell
-python -m streamlit run app.py
+```text
+data/multimodel_nepal_rain.csv
 ```
 
-Open the local URL displayed in the terminal, usually `http://localhost:8501`.
+To train and generate the production model:
 
+```bash
+python src/train_production_model.py
+```
 
-## Model and Data
+This generates:
 
-The project includes a saved Random Forest classifier and feature names in the `models/` directory. The training data combines archived weather forecasts with historical rainfall labels.
+```text
+models/nepal_heavy_rain_mos.joblib
+```
 
-Heavy rainfall is defined as daily rainfall of at least 50 mm.
+### 7. Run the application
 
-## Limitations
+```bash
+streamlit run app.py
+```
 
-- This is an educational project, not an official weather warning system.
-- Model performance is limited by the small number of heavy-rainfall events in the training data.
-- The live forecast source may differ from the archived forecasts used to train the model.
-- Predicted probabilities may not be well calibrated and should not be interpreted as guarantees.
-- Forecast and historical rainfall datasets can disagree.
-- Predictions should not be used alone for safety-critical decisions.
+Open the local URL provided by Streamlit, usually:
 
-## Future Improvements
+```text
+http://localhost:8501
+```
 
-- Evaluate forecasts against reliable local rain-gauge observations.
-- Improve heavy-rainfall detection and probability calibration.
-- Compare different forecasting models.
-- Add more locations and longer-term evaluation.
-- Deploy the application online.
+## 🔮 Future Improvements
 
-## Disclaimer
+- Integrate additional reliable historical rainfall observations.
+- Improve heavy-rainfall probability calibration.
+- Expand geographical coverage.
+- Improve model performance through further experimentation.
+- Compare predictions with observed rainfall measurements.
+- Improve the user interface and regional visualization.
+- Add more comprehensive model evaluation and monitoring.
 
-This project is for educational and research purposes only. Consult official weather forecasts and warnings from the relevant meteorological authorities for safety decisions.
+## ⚠️ Limitations
+
+- Weather forecasts may differ from actual observed rainfall.
+- Model predictions are subject to uncertainty.
+- Historical rainfall reference data may not perfectly represent local rain-gauge observations.
+- Heavy-rainfall events may be relatively uncommon in the training dataset.
+- Prediction probabilities are estimates, not guarantees.
+
+This project is an educational and research prototype, not an official meteorological warning system. Always consult official weather forecasts and warnings for safety-related decisions.
+
+## 👨‍💻 Author
+
+**Safal K.C.**
+
+BCSIT Undergraduate | Aspiring Software Developer | AI/ML Enthusiast
+
+- GitHub: [safal010](https://github.com/safal010)
+- Portfolio: [My Portfolio](https://my-portfolio-xi-three-80.vercel.app/)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
