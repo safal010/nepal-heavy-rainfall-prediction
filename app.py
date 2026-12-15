@@ -192,9 +192,15 @@ def get_live_mos_forecasts(model_path_str: str) -> tuple[pd.DataFrame, list[dict
     df["ens3_max_3h_mm"] = df[[f"{m}_max_3h_mm" for m in models]].mean(axis=1)
     df["ens3_dew_mean_c"] = df[[f"{m}_dew_mean_c" for m in models]].mean(axis=1)
 
-    day_sum = df.groupby("date")["ens3_raw_mm"].transform("sum")
-    day_cnt = df.groupby("date")["ens3_raw_mm"].transform("count")
-    df["ens3_other_cities_mm"] = (day_sum - df["ens3_raw_mm"]) / np.maximum(day_cnt - 1, 1)
+    # Average only the cities used in training, leaving out the current one
+    trained = [c["location"] for c in art["cities"]]
+    ref = df[df["location"].isin(trained)].groupby("date")["ens3_raw_mm"]
+    day_sum = df["date"].map(ref.sum())
+    day_cnt = df["date"].map(ref.count())
+    is_trained = df["location"].isin(trained)
+    others_sum = day_sum - df["ens3_raw_mm"].where(is_trained, 0)
+    others_cnt = day_cnt - is_trained.astype(int)
+    df["ens3_other_cities_mm"] = others_sum / np.maximum(others_cnt, 1)
     df["ens3_prev_day_mm"] = df.groupby("location")["ens3_raw_mm"].shift(1).fillna(0.0)
 
     # Drop the past_days=1 anchor date after computing lag features
