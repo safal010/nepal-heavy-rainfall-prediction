@@ -257,7 +257,7 @@ def render_alert_banner(alert: str, prob: float, expected_mm: float, city: str, 
 
 
 def main() -> None:
-    st.title("🌧️ Nepal Heavy Rainfall Prediction System")
+    st.title("Nepal Heavy Rainfall Prediction System")
     st.write(
         "Live 3-model ensemble MOS risk estimates across all **7 Provinces** and "
         "**3 Ecological Regions (Terai, Hill, Mountain)** of Nepal."
@@ -266,7 +266,10 @@ def main() -> None:
         "Educational prototype only. This is not an official weather warning. "
         "Forecasts and model predictions may be inaccurate."
     )
-
+    st.link_button(
+        "Join our Telegram channel for daily rain alerts",
+        "https://t.me/@rain_alerts",
+    )
     try:
         df, locations, updated_at = get_live_mos_forecasts(str(MODEL_PATH))
     except Exception as exc:
