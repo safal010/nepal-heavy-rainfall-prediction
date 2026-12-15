@@ -1,0 +1,20 @@
+name: Daily rain alert
+
+on:
+  schedule:
+    - cron: "15 1 * * *"   # 01:15 UTC = 7:00 AM Nepal time
+  workflow_dispatch:        # adds a button to run it manually
+
+jobs:
+  send-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python send_daily_alert.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
