@@ -2,7 +2,7 @@ name: Daily rain alert
 
 on:
   schedule:
-    - cron: "15 1 * * *"   # 01:15 UTC = 7:00 AM Nepal time
+    - cron: "15 0 * * *"   # 01:15 UTC = 7:00 AM Nepal time
   workflow_dispatch:        # adds a button to run it manually
 
 jobs:
